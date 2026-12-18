@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Un1x</title>
+<link rel="icon" id="icon" href="data:,">
+<style>
+  :root { --bg:#0f0f12; --panel:#151518; --surface:rgba(24,24,28,.82); --border:#2a2a30; --text:#ececef; --muted:#8a8a94; --accent:#fafafa; --sage:#86c9a0;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Inter, sans-serif; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { height:100%; }
+  body { background:var(--bg); color:var(--text); font:15px var(--sans); display:flex; overflow:hidden; -webkit-font-smoothing:antialiased; }
+  #img { position:fixed; inset:0; z-index:0; background:center/cover no-repeat; display:none; }
+  #img::after { content:""; position:absolute; inset:0; background:rgba(10,10,12,.55); }
+  #bg { position:fixed; inset:0; width:100%; height:100%; z-index:0; }
+  button { font:inherit; color:inherit; }
+
+  .rail { position:relative; z-index:2; width:64px; flex:none; background:rgba(18,18,21,.85); border-right:1px solid var(--border); display:flex; flex-direction:column; align-items:center; padding:16px 0; gap:8px; cursor:default; }
+  .mark { width:34px; height:34px; margin-bottom:16px; border-radius:10px; background:var(--accent); color:#111; display:grid; place-items:center; font:700 14px var(--sans); letter-spacing:-.02em; }
+  .rail-btn { width:40px; height:40px; border-radius:10px; display:grid; place-items:center; color:var(--muted); cursor:default; background:none; border:0; }
+  .rail-btn svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+  button.rail-btn { cursor:pointer; }
+  button.rail-btn:hover, button.rail-btn:focus-visible { color:var(--text); background:#202025; outline:0; }
+  .spacer { flex:1; }
+
+  main { position:relative; z-index:1; flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:32px 20px 64px; }
+  .brand { display:flex; align-items:baseline; gap:10px; margin-bottom:30px; }
+  h1 { font:700 56px var(--sans); letter-spacing:-.045em; }
+  .ver { font:500 13px var(--sans); color:var(--muted); }
+  form { width:100%; max-width:600px; }
+  .field { display:flex; align-items:center; background:var(--surface); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); border:1px solid var(--border); border-radius:14px; padding:4px 6px 4px 18px; transition:border-color .15s; }
+  .field:focus-within { border-color:rgba(250,250,250,.5); }
+  input.main { flex:1; min-width:0; background:none; border:0; outline:0; color:var(--text); font:16px var(--sans); padding:14px 0; }
+  ::placeholder { color:var(--muted); }
+  .go { width:38px; height:38px; border-radius:10px; border:0; background:var(--accent); color:#111; cursor:pointer; display:grid; place-items:center; }
+  .go svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .msg { min-height:20px; margin-top:12px; font-size:13px; color:var(--muted); text-align:center; }
+  .pins { width:100%; max-width:600px; display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:24px; }
+  .pin { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px 12px; font-size:13px; color:var(--muted); text-align:center; cursor:default; }
+  .status { position:absolute; bottom:18px; left:0; right:0; text-align:center; font-size:12px; color:var(--muted); }
+
+  /* Settings drawer */
+  #scrim { position:fixed; inset:0; z-index:10; background:rgba(0,0,0,.45); display:none; }
+  #panel { position:fixed; top:0; right:0; bottom:0; z-index:11; width:380px; max-width:100%; background:var(--panel); border-left:1px solid var(--border); display:none; flex-direction:column; }
+  body.open #scrim { display:block; } body.open #panel { display:flex; }
+  .ph { display:flex; align-items:center; justify-content:space-between; padding:18px 20px 12px; }
+  .ph h2 { font:600 17px var(--sans); }
+  .x { background:none; border:0; color:var(--muted); font-size:22px; line-height:1; cursor:pointer; padding:4px 8px; }
+  .tabs { display:flex; gap:4px; padding:0 16px 12px; border-bottom:1px solid var(--border); }
+  .tab { background:none; border:0; padding:7px 12px; border-radius:8px; color:var(--muted); cursor:pointer; font-size:14px; }
+  .tab.on { background:#232328; color:var(--text); }
+  .body { flex:1; overflow:auto; padding:18px 20px 28px; }
+  section { display:none; } section.on { display:block; }
+  .lbl { font-size:13px; color:var(--muted); margin:18px 0 8px; } .lbl:first-child { margin-top:0; }
+  .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .chip { border:1px solid var(--border); background:#1a1a1e; border-radius:10px; padding:10px 6px; font-size:13px; cursor:pointer; text-align:center; }
+  .chip:hover { border-color:#3a3a42; } .chip.on { border-color:var(--accent); }
+  .txt { width:100%; background:#1a1a1e; border:1px solid var(--border); border-radius:10px; padding:10px 12px; color:var(--text); font:14px var(--sans); outline:0; }
+  .txt:focus { border-color:#55555e; }
+  .row { display:flex; gap:8px; margin-top:8px; }
+  .btn { background:#232328; border:1px solid var(--border); border-radius:10px; padding:9px 14px; font-size:14px; cursor:pointer; }
+  .btn:hover { border-color:#3a3a42; } .btn.pri { background:var(--accent); color:#111; border-color:var(--accent); }
+  .tog { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--border); font-size:14px; }
+  .tog small { display:block; color:var(--muted); font-size:12px; margin-top:2px; }
+  .tog input { width:38px; height:22px; appearance:none; -webkit-appearance:none; background:#2a2a30; border-radius:11px; position:relative; cursor:pointer; flex:none; transition:background .15s; }
+  .tog input::after { content:""; position:absolute; top:3px; left:3px; width:16px; height:16px; border-radius:50%; background:#fff; transition:transform .15s; }
+  .tog input:checked { background:var(--sage); } .tog input:checked::after { transform:translateX(16px); }
+  .hint { font-size:12px; color:var(--muted); margin-top:8px; line-height:1.5; }
+  .note { font-size:13px; color:var(--sage); margin-top:10px; min-height:18px; }
+
+  .grid.bgs{grid-template-columns:repeat(2,1fr)} .bgchip{padding:0;overflow:hidden;text-align:left} .bgchip canvas{display:block;width:100%;aspect-ratio:5/3;background:#0f0f12} .bgchip span{display:block;padding:8px 10px;font-size:13px}
+  .rail-btn.act { color:var(--text); background:#202025; }
+  main { padding:0; }
+  .view { display:none; flex:1; width:100%; min-height:0; flex-direction:column; align-items:center; justify-content:center; padding:32px 20px 64px; position:relative; }
+  .view.on { display:flex; }
+  #browser { padding:0; align-items:stretch; justify-content:flex-start; }
+  .bar { display:flex; gap:6px; padding:8px; background:rgba(18,18,21,.94); border-bottom:1px solid var(--border); align-items:center; }
+  .bar button { width:34px; height:34px; flex:none; border-radius:8px; border:0; background:none; color:var(--muted); cursor:pointer; display:grid; place-items:center; }
+  .bar button:hover { background:#202025; color:var(--text); }
+  .bar svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .bar input { flex:1; min-width:0; background:#1a1a1e; border:1px solid var(--border); border-radius:8px; padding:8px 12px; color:var(--text); font:14px var(--sans); outline:0; }
+  .bar input:focus { border-color:#55555e; }
+  #frame { flex:1; width:100%; border:0; background:#fff; }
+  button.pin { font:inherit; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:8px; color:var(--text); }
+  button.pin:hover { border-color:#3a3a42; }
+  button.pin img { width:22px; height:22px; border-radius:4px; }
+  @media (max-width:520px) { .rail { width:52px; } h1 { font-size:42px; } .pins { grid-template-columns:repeat(2,1fr); } }
+  @media (prefers-reduced-motion:reduce) { .field, .tog input, .tog input::after { transition:none; } }
+</style>
+</head>
+<body>
+<div id="img"></div>
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<nav class="rail" aria-label="Sidebar">
+  <div class="mark">U1</div>
+  <button class="rail-btn nav" data-view="proxy" title="Browser" aria-label="Browser"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+  <button class="rail-btn nav" data-view="tabs" title="Tabs" aria-label="Tabs"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M9 5v4"/></svg></button>
+  <button class="rail-btn nav" data-view="bookmarks" title="Bookmarks" aria-label="Bookmarks"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
+  <button class="rail-btn nav" data-view="history" title="History" aria-label="History"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
+  <div class="spacer"></div>
+  <button class="rail-btn" id="openSettings" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
+</nav>
+
+<main>
+  <section id="home" class="view on">
+    <div class="brand"><h1>Un1x</h1><span class="ver">v0.2</span></div>
+    <form id="form" autocomplete="off">
+      <div class="field">
+        <input class="main" id="q" type="text" placeholder="Search Google or enter a URL" aria-label="Search or URL" spellcheck="false" autofocus>
+        <button class="go" type="submit" aria-label="Go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+      <div class="msg" id="msg" role="status" aria-live="polite"></div>
+    </form>
+    <div class="pins">
+      <button class="pin" data-url="https://www.youtube.com"><img alt="" src="https://www.google.com/s2/favicons?domain=youtube.com&sz=64">YouTube</button>
+      <button class="pin" data-url="https://discord.com/login"><img alt="" src="https://www.google.com/s2/favicons?domain=discord.com&sz=64">Discord</button>
+      <button class="pin" data-url="https://github.com"><img alt="" src="https://www.google.com/s2/favicons?domain=github.com&sz=64">GitHub</button>
+      <button class="pin" data-url="https://www.reddit.com"><img alt="" src="https://www.google.com/s2/favicons?domain=reddit.com&sz=64">Reddit</button>
+    </div>
+    <div class="status" id="statusTxt">Proxy starting</div>
+  </section>
+
+  <section id="browser" class="view">
+    <form class="bar" id="barForm" autocomplete="off">
+      <button type="button" id="bBack" title="Back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button type="button" id="bFwd" title="Forward" aria-label="Forward"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button type="button" id="bReload" title="Reload" aria-label="Reload"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button>
+      <input id="addr" type="text" placeholder="Search Google or enter a URL" aria-label="Address" spellcheck="false">
+      <button type="button" id="bHome" title="Close page" aria-label="Close page"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </form>
+    <iframe id="frame" title="Remote page" allow="fullscreen; autoplay; clipboard-read; clipboard-write; encrypted-media"></iframe>
+  </section>
+
+  <section id="soon" class="view">
+    <h1 id="soonT" style="font-size:34px"></h1>
+    <p style="color:var(--muted);margin-top:10px">Coming soon</p>
+  </section>
+</main>
+
+<div id="scrim"></div>
+<aside id="panel" role="dialog" aria-label="Settings">
+  <div class="ph"><h2>Settings</h2><button class="x" id="closeSettings" aria-label="Close">&times;</button></div>
+  <div class="tabs">
+    <button class="tab on" data-tab="look">Appearance</button>
+    <button class="tab" data-tab="more">More</button>
+  </div>
+  <div class="body">
+    <section id="look" class="on">
+      <div class="lbl">Wallpaper</div>
+      <div class="grid bgs" id="bgGrid">
+        <button class="chip bgchip" data-bg="ridges"><canvas width="320" height="192"></canvas><span>Ridges</span></button>
+        <button class="chip bgchip" data-bg="waves"><canvas width="320" height="192"></canvas><span>Waves</span></button>
+        <button class="chip bgchip" data-bg="flow"><canvas width="320" height="192"></canvas><span>Flow</span></button>
+        <button class="chip bgchip" data-bg="grid"><canvas width="320" height="192"></canvas><span>Grid</span></button>
+        <button class="chip bgchip" data-bg="dots"><canvas width="320" height="192"></canvas><span>Dots</span></button>
+        <button class="chip bgchip" data-bg="stars"><canvas width="320" height="192"></canvas><span>Stars</span></button>
+        <button class="chip bgchip" data-bg="meteors"><canvas width="320" height="192"></canvas><span>Meteors</span></button>
+        <button class="chip bgchip" data-bg="ripples"><canvas width="320" height="192"></canvas><span>Ripples</span></button>
+        <button class="chip bgchip" data-bg="bubbles"><canvas width="320" height="192"></canvas><span>Bubbles</span></button>
+        <button class="chip bgchip" data-bg="rain"><canvas width="320" height="192"></canvas><span>Rain</span></button>
+        <button class="chip bgchip" data-bg="storm"><canvas width="320" height="192"></canvas><span>Storm</span></button>
+        <button class="chip bgchip" data-bg="snow"><canvas width="320" height="192"></canvas><span>Snow</span></button>
+        <button class="chip bgchip" data-bg="image"><canvas width="320" height="192"></canvas><span>Image</span></button>
+      </div>
+      <div class="lbl">Custom image</div>
+      <input class="txt" id="imgUrl" placeholder="Image URL (https://...)" spellcheck="false">
+      <div class="row"><button class="btn" id="imgApply">Use URL</button><label class="btn" style="cursor:pointer">Upload<input type="file" id="imgFile" accept="image/*" hidden></label></div>
+      <div class="note" id="imgNote"></div>
+      <div class="tog" style="margin-top:14px"><div>React to mouse<small>Wallpaper moves with your cursor</small></div><input type="checkbox" id="interact"></div>
+    </section>
+
+
+
+    <section id="more">
+      <div class="lbl" style="margin-top:0">Search engine</div>
+      <div class="grid" id="engGrid">
+        <button class="chip" data-eng="google">Google</button>
+        <button class="chip" data-eng="duckduckgo">DuckDuckGo</button>
+        <button class="chip" data-eng="bing">Bing</button>
+      </div>
+      <div class="tog"><div>Confirm before leaving<small>Asks before the tab is closed or reloaded</small></div><input type="checkbox" id="confirmLeave"></div>
+      <div id="authBlock" style="display:none">
+        <div class="lbl">Session</div>
+        <form method="POST" action="/auth/logout" style="margin:0"><button class="btn" type="submit">Sign out</button></form>
+      </div>
+      <div class="lbl">Reset</div>
+      <button class="btn" id="resetAll">Reset all settings</button>
+    </section>
+  </div>
+</aside>
+
+<script src="/baremux/index.js"></script>
+<script src="/uv/uv.bundle.js"></script>
+<script src="/uv/uv.config.js"></script>
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const DEF = { bg:'ridges', img:'', interact:true, confirmLeave:false, engine:'google' };
+let S = { ...DEF };
+try { Object.assign(S, JSON.parse(localStorage.getItem('un1x') || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem('un1x', JSON.stringify(S)); return true; } catch (e) { return false; } };
+const say = (el, t) => { $(el).textContent = t; setTimeout(() => { if ($(el).textContent === t) $(el).textContent = ''; }, 3000); };
+
+/* proxy */
+const FILE = location.protocol === 'file:';
+const SEARCH = { google: 'https://www.google.com/search?q=', duckduckgo: 'https://duckduckgo.com/?q=', bing: 'https://www.bing.com/search?q=' };
+let ready = null, hasPage = false, cur = 'proxy';
+const setStatus = t => $('#statusTxt').textContent = t;
+function toUrl(v) {
+  v = v.trim(); if (!v) return '';
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(v)) return v;
+  if (!/\s/.test(v) && /^[^\s\/]+\.[a-z]{2,}(:\d+)?([\/?#].*)?$/i.test(v)) return 'https://' + v;
+  return (SEARCH[S.engine] || SEARCH.google) + encodeURIComponent(v);
+}
+async function initProxy() {
+  if (FILE) throw new Error('Start the Un1x server (npm start) and open http://localhost:8080. A plain .html file cannot run the proxy.');
+  if (!('serviceWorker' in navigator)) throw new Error('This browser does not support service workers.');
+  if (!window.isSecureContext) throw new Error('The proxy needs https (or localhost).');
+  if (!window.__uv$config || !window.BareMux) throw new Error('Proxy files did not load. Is the server running?');
+  const reg = await navigator.serviceWorker.register('/sw.js', { scope: '/service/' });
+  const sw = reg.installing || reg.waiting || reg.active;
+  if (sw && sw.state !== 'activated') await new Promise((ok, no) => sw.addEventListener('statechange', () => { if (sw.state === 'activated') ok(); else if (sw.state === 'redundant') no(new Error('Service worker failed to start.')); }));
+  const conn = new BareMux.BareMuxConnection('/baremux/worker.js');
+  const wisp = (location.protocol === 'https:' ? 'wss' : 'ws') + '://' + location.host + '/wisp/';
+  if ((await conn.getTransport()) !== '/epoxy/index.mjs') await conn.setTransport('/epoxy/index.mjs', [{ wisp }]);
+}
+function warm() { ready = initProxy(); ready.then(() => setStatus('Proxy ready'), e => { setStatus('Proxy offline'); ready = null; }); }
+function show(v, label) {
+  cur = v;
+  ['home', 'browser', 'soon'].forEach(x => $('#' + x).classList.toggle('on', x === v));
+  document.body.classList.toggle('browsing', v === 'browser');
+  if (v === 'soon') $('#soonT').textContent = label;
+  $$('.nav').forEach(b => b.classList.toggle('act', b.dataset.view === (v === 'soon' ? label.toLowerCase() : 'proxy')));
+}
+let mt;
+function note(t) { $('#msg').textContent = t; clearTimeout(mt); mt = setTimeout(() => $('#msg').textContent = '', 7000); }
+async function openUrl(raw) {
+  const url = toUrl(raw); if (!url) return;
+  if (!ready) warm();
+  try { await ready; } catch (e) { show('home'); note(e.message); return; }
+  hasPage = true; show('browser'); $('#addr').value = url;
+  $('#frame').src = __uv$config.prefix + __uv$config.encodeUrl(url);
+}
+$('#form').addEventListener('submit', e => { e.preventDefault(); const q = $('#q'); openUrl(q.value); q.value = ''; });
+$('#barForm').addEventListener('submit', e => { e.preventDefault(); openUrl($('#addr').value); });
+$$('.pin').forEach(p => p.onclick = () => openUrl(p.dataset.url));
+$$('.nav').forEach(b => b.onclick = () => {
+  const v = b.dataset.view;
+  if (v === 'proxy') show(hasPage ? 'browser' : 'home'); else show('soon', b.title);
+});
+const fw = () => { try { return $('#frame').contentWindow; } catch (e) { return null; } };
+$('#bBack').onclick = () => { try { fw().history.back(); } catch (e) {} };
+$('#bFwd').onclick = () => { try { fw().history.forward(); } catch (e) {} };
+$('#bReload').onclick = () => { try { fw().location.reload(); } catch (e) {} };
+$('#bHome').onclick = () => { hasPage = false; $('#frame').src = 'about:blank'; show('home'); };
+$('#frame').addEventListener('load', () => {
+  try {
+    const href = fw().location.href, pre = location.origin + __uv$config.prefix;
+    if (href.startsWith(pre)) $('#addr').value = __uv$config.decodeUrl(href.slice(pre.length));
+  } catch (e) {}
+});
+if (FILE) setStatus('Proxy offline: run the server'); else warm();
+$$('#engGrid .chip').forEach(c => c.onclick = () => { S.engine = c.dataset.eng; save(); markEng(); });
+function markEng() { $$('#engGrid .chip').forEach(c => c.classList.toggle('on', c.dataset.eng === S.engine)); $('#q').placeholder = 'Search ' + ({ google: 'Google', duckduckgo: 'DuckDuckGo', bing: 'Bing' }[S.engine] || 'Google') + ' or enter a URL'; }
+markEng();
+
+/* drawer */
+const setOpen = v => document.body.classList.toggle('open', v);
+$('#openSettings').onclick = () => setOpen(true);
+$('#closeSettings').onclick = $('#scrim').onclick = () => setOpen(false);
+$$('.tab').forEach(t => t.onclick = () => {
+  $$('.tab').forEach(x => x.classList.toggle('on', x === t));
+  $$('section').forEach(s => s.classList.toggle('on', s.id === t.dataset.tab));
+});
+
+/* wallpaper */
+function applyBg() {
+  if (!$('.bgchip[data-bg="' + S.bg + '"]')) S.bg = 'ridges';
+  $$('#bgGrid .chip').forEach(c => c.classList.toggle('on', c.dataset.bg === S.bg));
+  const useImg = S.bg === 'image' && S.img;
+  $('#img').style.display = useImg ? 'block' : 'none';
+  if (typeof pvImage === 'function') pvImage();
+  if (useImg) $('#img').style.backgroundImage = `url("${S.img.replace(/"/g, '%22')}")`;
+}
+$$('#bgGrid .chip').forEach(c => c.onclick = () => {
+  S.bg = c.dataset.bg; save(); applyBg();
+  if (S.bg === 'image' && !S.img) say('#imgNote', 'Add an image URL or upload one.');
+});
+$('#imgApply').onclick = () => {
+  const u = $('#imgUrl').value.trim(); if (!u) return;
+  S.img = u; S.bg = 'image'; save(); applyBg();
+};
+$('#imgFile').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { S.img = r.result; S.bg = 'image'; applyBg(); say('#imgNote', save() ? 'Image applied.' : 'Applied, but too large to remember next visit.'); };
+  r.readAsDataURL(f);
+};
+$('#interact').onchange = e => { S.interact = e.target.checked; save(); };
+
+/* more */
+addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); });
+addEventListener('beforeunload', e => { if (S.confirmLeave) { e.preventDefault(); e.returnValue = ''; } });
+$('#confirmLeave').onchange = e => { S.confirmLeave = e.target.checked; save(); };
+$('#resetAll').onclick = () => { try { localStorage.removeItem('un1x'); } catch (e) {} location.reload(); };
+
+/* init controls */
+$('#interact').checked = S.interact; $('#confirmLeave').checked = S.confirmLeave;
+$('#imgUrl').value = S.img.startsWith('data:') ? '' : S.img;
+if (!FILE) fetch('/auth/status').then(r => r.json()).then(d => { if (d.authEnabled) $('#authBlock').style.display = 'block'; }).catch(() => {});
+
+/* wallpapers */
+const cv = $('#bg'), ctx = cv.getContext('2d'), imgEl = $('#img');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const BG = '#0f0f12', TAU = 6.2832, rnd = (a, b) => a + Math.random() * (b - a);
+const cnt = (w, h, k, min = 12) => Math.max(min, Math.round(w * h / k));
+let W, H, dpr, mx = -9999, my = -9999, tx = -9999, ty = -9999, ST = {};
+const R = {}, P = (w, h, pv) => ({ pv });
+const wrap = (v, max) => ((v % max) + max) % max;
+
+R.ridges = { i: P, d(c, w, h, t, m, st) {
+  const s = t * .4, n = Math.max(20, Math.round(h / 24)), top = h * .12, span = h * .9;
+  c.lineWidth = st.pv ? 2.2 : 1.2; c.lineJoin = 'round';
+  for (let i = 0; i < n; i++) {
+    const base = top + i * (span / n), line = new Path2D();
+    for (let x = -10; x <= w + 10; x += 10) {
+      const v = Math.sin(x * .006 + s + i * .32) * 16 + Math.sin(x * .015 - s * .8 + i * .21) * 7 + Math.sin(x * .0025 + s * .4 - i * .1) * 12;
+      let b = 0; if (m.on) { const dx = x - m.x, dy = base - m.y; b = -58 * Math.exp(-dx * dx / 30000) * Math.exp(-dy * dy / 42000); }
+      const y = base + v + b; x === -10 ? line.moveTo(x, y) : line.lineTo(x, y);
+    }
+    const area = new Path2D(line); area.lineTo(w + 10, h + 10); area.lineTo(-10, h + 10); area.closePath();
+    c.fillStyle = BG; c.fill(area); c.strokeStyle = `rgba(176,214,196,${.14 + i / n * .5})`; c.stroke(line);
+  } } };
+
+R.waves = { i: P, d(c, w, h, t, m, st) {
+  [[.6,34,.9,'40,110,125',.26],[.69,28,1.2,'48,122,100',.24],[.78,24,1.5,'34,90,120',.28],[.87,18,1.9,'56,130,110',.3]].forEach(([bs, amp, k, col, a], idx) => {
+    const by = h * bs; c.beginPath(); c.moveTo(0, h);
+    for (let x = 0; x <= w; x += 12) {
+      let y = by + Math.sin(x * .004 * k + t * .6 * k + idx) * amp + Math.sin(x * .011 - t * .5) * amp * .4;
+      if (m.on) y -= 80 * Math.exp(-((x - m.x) ** 2) / 40000) * Math.exp(-((by - m.y) ** 2) / 60000);
+      c.lineTo(x, y);
+    }
+    c.lineTo(w, h); c.closePath(); c.fillStyle = `rgba(${col},${a})`; c.fill();
+    c.strokeStyle = `rgba(${col},.7)`; c.lineWidth = st.pv ? 2 : 1.2; c.stroke();
+  }); } };
+
+R.grid = { i: P, d(c, w, h, t, m, st) {
+  c.strokeStyle = 'rgba(150,185,175,.2)'; c.lineWidth = st.pv ? 2 : 1;
+  const pt = (x, y) => { x += Math.sin(t * .6 + y * .01) * 3; y += Math.sin(t * .5 + x * .008) * 3;
+    if (m.on) { const dx = m.x - x, dy = m.y - y, d = Math.hypot(dx, dy); if (d < 260) { const f = (1 - d / 260) ** 2 * .45; x += dx * f; y += dy * f; } } return [x, y]; };
+  for (let a = 0; a <= w; a += 44) { c.beginPath(); for (let b = 0; b <= h; b += 22) { const [x, y] = pt(a, b); b ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); }
+  for (let b = 0; b <= h; b += 44) { c.beginPath(); for (let a = 0; a <= w; a += 22) { const [x, y] = pt(a, b); a ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); } } };
+
+R.dots = { i: P, d(c, w, h, t, m, st) {
+  const G = 30, B = st.pv ? 1.9 : 1;
+  for (let i = -1; i < w / G + 2; i++) for (let j = -1; j < h / G + 2; j++) {
+    const bx = i * G, by = j * G; let x = bx + Math.sin(t * .4 + by * .012 + bx * .004) * 5, y = by + Math.cos(t * .44 + bx * .012) * 5, near = 0;
+    if (m.on) { const dx = x - m.x, dy = y - m.y, d = Math.hypot(dx, dy); if (d < 170) { near = 1 - d / 170; const p = near * near * 34; x += dx / (d || 1) * p; y += dy / (d || 1) * p; } }
+    c.fillStyle = `rgba(200,205,212,${.2 + near * .7})`; c.beginPath(); c.arc(x, y, (1.1 + near * 2.2) * B, 0, TAU); c.fill();
+  } } };
+
+R.stars = { i: (w, h, pv) => ({ pv, a: Array.from({ length: cnt(w, h, 5000, 60) }, () => ({ x: rnd(0, w), y: rnd(0, h), z: Math.random() })) }),
+  d(c, w, h, t, m, st) {
+    const ox = m.on ? m.x - w / 2 : 0, oy = m.on ? m.y - h / 2 : 0, B = st.pv ? 1.8 : 1;
+    for (const s of st.a) { const x = wrap(s.x - ox * s.z * .06 + t * 18 * s.z, w), y = wrap(s.y - oy * s.z * .06 + t * 6 * s.z, h);
+      c.fillStyle = `rgba(215,225,225,${.2 + s.z * .7})`; c.beginPath(); c.arc(x, y, (.4 + s.z * 1.4) * B, 0, TAU); c.fill(); } } };
+
+R.bubbles = { i: (w, h, pv) => ({ pv, a: Array.from({ length: cnt(w, h, 18000, 16) }, () => ({ x: rnd(0, w), y: rnd(0, h), r: rnd(6, 28), v: rnd(.3, .8), ph: rnd(0, 6) })) }),
+  d(c, w, h, t, m, st) {
+    c.lineWidth = st.pv ? 2 : 1.2;
+    for (const p of st.a) { p.y -= p.v; p.x += Math.sin(t + p.ph) * .4;
+      if (m.on) { const dx = p.x - m.x, dy = p.y - m.y, d = Math.hypot(dx, dy), R0 = p.r + 140; if (d < R0 && d > 1) { const f = (1 - d / R0) * 3.2; p.x += dx / d * f; p.y += dy / d * f; } }
+      if (p.y < -p.r) { p.y = h + p.r; p.x = rnd(0, w); }
+      c.fillStyle = 'rgba(175,215,225,.05)'; c.strokeStyle = 'rgba(175,215,225,.4)'; c.beginPath(); c.arc(p.x, p.y, p.r, 0, TAU); c.fill(); c.stroke();
+      c.beginPath(); c.arc(p.x, p.y, p.r * .65, 3.6, 4.4); c.strokeStyle = 'rgba(230,245,250,.5)'; c.stroke(); } } };
+
+R.ripples = { i: (w, h, pv) => ({ pv, r: [], lx: -9999, ly: -9999, next: 0 }),
+  d(c, w, h, t, m, st) {
+    if (m.on && Math.hypot(m.x - st.lx, m.y - st.ly) > 45) { st.r.push({ x: m.x, y: m.y, t0: t }); st.lx = m.x; st.ly = m.y; }
+    if (t > st.next) { st.r.push({ x: rnd(0, w), y: rnd(0, h), t0: t }); st.next = t + rnd(1.2, 2.4); }
+    st.r = st.r.filter(o => t - o.t0 < 2.6); c.lineWidth = st.pv ? 2.2 : 1.4;
+    for (const o of st.r) { const age = t - o.t0, a = (1 - age / 2.6) * .55;
+      c.strokeStyle = `rgba(170,220,210,${a})`; c.beginPath(); c.arc(o.x, o.y, age * 110, 0, TAU); c.stroke();
+      c.strokeStyle = `rgba(170,220,210,${a * .55})`; c.beginPath(); c.arc(o.x, o.y, age * 66, 0, TAU); c.stroke(); } } };
+
+R.flow = { i: (w, h, pv) => ({ pv, a: Array.from({ length: cnt(w, h, 6500, 60) }, () => ({ x: rnd(0, w), y: rnd(0, h), tr: [] })) }),
+  d(c, w, h, t, m, st) {
+    c.lineWidth = st.pv ? 2 : 1.2; c.lineCap = 'round';
+    for (const p of st.a) {
+      const an = (Math.sin(p.x * .003 + t * .3) + Math.cos(p.y * .004 - t * .25)) * Math.PI; let vx = Math.cos(an) * 1.6, vy = Math.sin(an) * 1.6;
+      if (m.on) { const dx = p.x - m.x, dy = p.y - m.y, d = Math.hypot(dx, dy); if (d < 260 && d > 1) { const k = (1 - d / 260) * 3; vx += -dy / d * k; vy += dx / d * k; } }
+      p.x += vx; p.y += vy; p.tr.push(p.x, p.y); if (p.tr.length > 28) p.tr.splice(0, 2);
+      if (p.x < 0 || p.x > w || p.y < 0 || p.y > h) { p.x = rnd(0, w); p.y = rnd(0, h); p.tr = []; continue; }
+      c.strokeStyle = 'rgba(160,215,195,.32)'; c.beginPath(); c.moveTo(p.tr[0], p.tr[1]);
+      for (let k = 2; k < p.tr.length; k += 2) c.lineTo(p.tr[k], p.tr[k + 1]); c.stroke(); } } };
+
+R.rain = { i: (w, h, pv) => ({ pv, a: Array.from({ length: Math.round(w / 7) }, () => ({ x: rnd(0, w), y: rnd(0, h), l: rnd(14, 34), v: rnd(7, 13) })), sp: [] }),
+  d(c, w, h, t, m, st) {
+    const B = st.pv ? 2 : 1; c.lineWidth = B; c.strokeStyle = 'rgba(170,200,215,.34)'; c.beginPath();
+    for (const p of st.a) {
+      p.y += p.v;
+      if (m.on) { const dx = p.x - m.x, dy = p.y - m.y, d = Math.hypot(dx, dy); if (d < 150 && d > 1) p.x += dx / d * (1 - d / 150) * 5; }
+      if (p.y > h) {
+        for (let k = 0; k < 4 && st.sp.length < 160; k++) st.sp.push({ x: p.x, y: h, vx: rnd(-2, 2), vy: rnd(-4, -1.5), a: 1 });
+        p.y = -p.l; p.x = rnd(0, w); continue;
+      }
+      c.moveTo(p.x, p.y); c.lineTo(p.x - p.l * .12, p.y - p.l);
+    }
+    c.stroke(); c.fillStyle = 'rgba(190,215,228,.8)';
+    for (const q of st.sp) { q.x += q.vx; q.y += q.vy; q.vy += .3; q.a -= .05; c.globalAlpha = Math.max(0, q.a); c.fillRect(q.x, q.y, 2 * B, 2 * B); }
+    c.globalAlpha = 1; st.sp = st.sp.filter(q => q.a > 0 && q.y < h + 4); } };
+
+R.storm = { i: (w, h, pv) => Object.assign(R.rain.i(w, h, pv), { nx: pv ? 1.95 : .6, fl: -9, bolt: [] }),
+  d(c, w, h, t, m, st) {
+    if (t > st.nx) { st.fl = t; st.nx = t + rnd(2.2, 5); let x = m.on ? m.x + rnd(-120, 120) : rnd(w * .15, w * .85), y = 0; st.bolt = [[x, y]]; while (y < h - 40) { y += rnd(18, 40); x += rnd(-26, 26); st.bolt.push([x, y]); } }
+    const age = t - st.fl;
+    if (age < .5) { const a = 1 - age / .5; c.fillStyle = `rgba(200,220,255,${a * .12})`; c.fillRect(0, 0, w, h);
+      c.strokeStyle = `rgba(235,243,255,${a})`; c.lineWidth = st.pv ? 4 : 2.2; c.beginPath(); st.bolt.forEach(([x, y], k) => k ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); }
+    R.rain.d(c, w, h, t, m, st); } };
+
+R.snow = { i: (w, h, pv) => { const n = Math.ceil(w / 4) + 1, hg = new Float32Array(n);
+    if (pv) for (let k = 0; k < n; k++) hg[k] = 24 + Math.sin(k * .15) * 8 + Math.sin(k * .05) * 10;
+    return { pv, hg, a: Array.from({ length: cnt(w, h, 9000, 40) }, () => ({ x: rnd(0, w), y: rnd(0, h), r: rnd(1, 3), v: rnd(.4, 1.2), ph: rnd(0, 6) })) }; },
+  d(c, w, h, t, m, st) {
+    const B = st.pv ? 1.8 : 1, hg = st.hg, n = hg.length;
+    for (const p of st.a) {
+      p.y += p.v; p.x += Math.sin(t + p.ph) * .5;
+      if (m.on) { const dx = p.x - m.x, dy = p.y - m.y, d = Math.hypot(dx, dy); if (d < 160 && d > 1) { const f = (1 - d / 160) * 5; p.x += dx / d * f; p.y += dy / d * f; } }
+      p.x = wrap(p.x, w); const k = Math.min(n - 1, Math.floor(p.x / 4));
+      if (p.y > h - hg[k] - 1) { if (hg[k] < 110) hg[k] += p.r * .55; p.y = -5; p.x = rnd(0, w); continue; }
+      c.fillStyle = `rgba(225,235,240,${.3 + p.r * .15})`; c.beginPath(); c.arc(p.x, p.y, p.r * B, 0, TAU); c.fill();
+    }
+    for (let k = 1; k < n - 1; k++) { const d = hg[k] - (hg[k - 1] + hg[k + 1]) / 2; if (d > 3) { hg[k] -= d * .15; hg[k - 1] += d * .075; hg[k + 1] += d * .075; } }
+    if (m.on) for (let k = 0; k < n; k++) { const dx = k * 4 - m.x;
+      if (Math.abs(dx) < 60 && m.y > h - hg[k] - 30 && hg[k] > 0) { const take = Math.min(hg[k], 1.6); hg[k] -= take; const s = Math.max(0, Math.min(n - 1, k + (dx < 0 ? -18 : 18))); hg[s] = Math.min(120, hg[s] + take * .9); } }
+    const g = c.createLinearGradient(0, h - 120, 0, h); g.addColorStop(0, 'rgba(236,243,247,.95)'); g.addColorStop(1, 'rgba(176,196,208,.95)');
+    c.fillStyle = g; c.beginPath(); c.moveTo(0, h); for (let k = 0; k < n; k++) c.lineTo(k * 4, h - hg[k]); c.lineTo(w, h); c.closePath(); c.fill(); } };
+
+const mkMeteor = (w, h, mid) => ({ x: rnd(w * .2, w * 1.1), y: mid ? rnd(h * .1, h * .6) : rnd(-40, h * .3), vx: -rnd(7, 12), vy: rnd(4, 7) });
+R.meteors = { i: (w, h, pv) => { const st = { pv, nx: 0, a: [], s: Array.from({ length: cnt(w, h, 7000, 60) }, () => ({ x: rnd(0, w), y: rnd(0, h), z: Math.random() })) };
+    if (pv) for (let k = 0; k < 4; k++) st.a.push(mkMeteor(w, h, true)); return st; },
+  d(c, w, h, t, m, st) {
+    const ox = m.on ? m.x - w / 2 : 0, oy = m.on ? m.y - h / 2 : 0, B = st.pv ? 1.8 : 1;
+    for (const s of st.s) { c.fillStyle = `rgba(215,225,230,${.15 + s.z * .5})`; c.beginPath(); c.arc(wrap(s.x - ox * s.z * .05, w), wrap(s.y - oy * s.z * .05, h), (.4 + s.z) * B, 0, TAU); c.fill(); }
+    if (t > st.nx) { st.a.push(mkMeteor(w, h, false)); st.nx = t + rnd(.5, 1.3); }
+    st.a = st.a.filter(o => o.x > -250 && o.y < h + 120); c.lineCap = 'round';
+    for (const o of st.a) {
+      if (m.on) { o.vx += (m.x - o.x) * .0006; o.vy += (m.y - o.y) * .0006; } o.x += o.vx; o.y += o.vy;
+      const tx2 = o.x - o.vx * 12, ty2 = o.y - o.vy * 12, g = c.createLinearGradient(tx2, ty2, o.x, o.y);
+      g.addColorStop(0, 'rgba(200,230,235,0)'); g.addColorStop(1, 'rgba(240,250,252,.95)');
+      c.strokeStyle = g; c.lineWidth = 1.8 * B; c.beginPath(); c.moveTo(tx2, ty2); c.lineTo(o.x, o.y); c.stroke();
+    } } };
+
+R.image = { i: P, d() {} };
+
+function run(name, c, pw, ph, u, t, m, st) {
+  c.save(); c.scale(u, u); const w = pw / u, h = ph / u;
+  if (name === 'image') c.clearRect(0, 0, w, h); else { c.fillStyle = BG; c.fillRect(0, 0, w, h); }
+  R[name].d(c, w, h, t, m, st); c.restore();
+}
+
+/* chip previews */
+function pvImage() {
+  const c = $('.bgchip[data-bg="image"] canvas').getContext('2d'); c.clearRect(0, 0, 320, 192);
+  if (S.img) { const im = new Image(); im.onload = () => { const r = Math.max(320 / im.width, 192 / im.height); c.drawImage(im, (320 - im.width * r) / 2, (192 - im.height * r) / 2, im.width * r, im.height * r); }; im.src = S.img; }
+  else { c.fillStyle = '#1a1a1e'; c.fillRect(0, 0, 320, 192); c.fillStyle = '#8a8a94'; c.font = '34px sans-serif'; c.textAlign = 'center'; c.fillText('+', 160, 106); }
+}
+function pvAll() {
+  $$('.bgchip').forEach(ch => {
+    const name = ch.dataset.bg; if (name === 'image') return pvImage();
+    const c = ch.querySelector('canvas').getContext('2d'), m = { x: 560, y: 230, on: true }, st = R[name].i(800, 480, true);
+    for (let k = 0; k < 45; k++) run(name, c, 320, 192, .4, k * .05, m, st);
+  });
+}
+
+/* main loop */
+function resize() {
+  dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr; cv.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0); ST = {};
+}
+addEventListener('resize', () => { resize(); if (reduce) frame(0); });
+addEventListener('pointermove', e => { tx = e.clientX; ty = e.clientY; });
+document.addEventListener('pointerleave', () => { tx = ty = -9999; });
+function frame(ts) {
+  if (document.body.classList.contains('browsing')) { if (!reduce) requestAnimationFrame(frame); return; }
+  if (mx < -9000 || tx < -9000) { mx = tx; my = ty; } else { mx += (tx - mx) * .1; my += (ty - my) * .1; }
+  const name = R[S.bg] ? S.bg : 'ridges', on = S.interact && mx > -9000;
+  ST[name] ||= R[name].i(W, H, false);
+  run(name, ctx, W, H, 1, ts / 1000, { x: mx, y: my, on }, ST[name]);
+  imgEl.style.transform = on && S.bg === 'image' ? `translate(${(W / 2 - mx) * .02}px,${(H / 2 - my) * .02}px) scale(1.06)` : 'scale(1.06)';
+  if (!reduce) requestAnimationFrame(frame);
+}
+resize(); applyBg(); pvAll();
+reduce ? ($$('#bgGrid .chip').forEach(c => c.addEventListener('click', () => frame(0))), frame(0)) : requestAnimationFrame(frame);
+</script>
+</body>
+</html>

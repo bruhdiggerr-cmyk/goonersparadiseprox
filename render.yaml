@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: un1x
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: ACCESS_TOKEN
+        generateValue: true
+      - key: MAX_WS_PER_IP
+        value: 4
+      - key: MAX_WS_TOTAL
+        value: 50
+      - key: MAX_WS_UPGRADES_PER_MIN
+        value: 30

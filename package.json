@@ -1,0 +1,29 @@
+{
+  "name": "un1x",
+  "version": "0.2.0",
+  "description": "Private, self-hosted web browser gateway built with Ultraviolet, BareMux, Epoxy, and Wisp.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "ultraviolet",
+    "wisp",
+    "bare-mux",
+    "epoxy",
+    "self-hosted"
+  ],
+  "dependencies": {
+    "@mercuryworkshop/bare-mux": "^2.1.9",
+    "@mercuryworkshop/epoxy-transport": "^2.1.29",
+    "@mercuryworkshop/libcurl-transport": "^1.5.2",
+    "@mercuryworkshop/wisp-js": "^0.4.0",
+    "@titaniumnetwork-dev/ultraviolet": "^3.2.10",
+    "express": "^5.3.0"
+  }
+}
